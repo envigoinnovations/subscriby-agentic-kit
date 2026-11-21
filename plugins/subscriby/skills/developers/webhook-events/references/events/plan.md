@@ -292,11 +292,11 @@ The plan is removed from the project. It is soft-deleted: the row is retained wi
 
 ### `plan.sync_completed`
 
-Plan synced to the payment-provider catalog (Stripe, PayPal, CoinPayments or Razorpay).
+Plan synced to the payment-provider catalog (Stripe, PayPal, Polar, Kelviq, CoinPayments or Razorpay).
 
 ### When this fires
 
-The plan finishes syncing to one or more external payment-provider catalogs (Stripe, PayPal, CoinPayments, Razorpay). Fires once per active plan per sync run: a run over a project with twelve active plans emits twelve events. A plan whose providers all failed emits nothing, and inactive plans are never synced.
+The plan finishes syncing to one or more external payment-provider catalogs (Stripe, PayPal, Polar, Kelviq, CoinPayments, Razorpay). Fires once per active plan per sync run: a run over a project with twelve active plans emits twelve events. A plan whose providers all failed emits nothing, and inactive plans are never synced.
 
 ### Caveats
 

@@ -49,7 +49,7 @@ One member with their connected accounts embedded as `identities`.
 
 Members join through a bot and are never asked for an email, so for most of them `email` is `null` and `billing_email` is the only address on record, which is what makes it useful for matching a refund request to a subscription.
 
-`billing_email` is populated automatically from the payment provider on every new payment (Stripe, PayPal, Paystack, Razorpay and Skrill). Members who last paid before that capture existed may have `null` until their next payment, and members who joined by redeeming an access code never had a payment at all, so they have no billing address to record.
+`billing_email` is populated automatically from the payment provider on every new payment (Stripe, PayPal, Paystack, Razorpay, Polar, Mollie, Kelviq and Skrill). Members who last paid before that capture existed may have `null` until their next payment, and members who joined by redeeming an access code never had a payment at all, so they have no billing address to record.
 
 **Parameters**
 

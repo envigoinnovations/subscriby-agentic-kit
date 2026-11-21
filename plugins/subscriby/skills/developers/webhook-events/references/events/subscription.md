@@ -67,7 +67,7 @@ A paid subscription is acquired. Fires once, at first activation.
 
 ### When this fires
 
-On the **first successful payment** for a subscription, across every payment provider: Stripe, PayPal, Paystack, Razorpay, Skrill, CeyPay, and CoinPayments. It covers both recurring subscriptions and one-time (non-recurring) passes.
+On the **first successful payment** for a subscription, across every payment provider: Stripe, PayPal, Polar, Mollie, Kelviq, Paystack, Razorpay, Skrill, CeyPay, and CoinPayments. It covers both recurring subscriptions and one-time (non-recurring) passes.
 
 It fires **once per subscription**, at acquisition. It is not a general "became active" signal:
 
@@ -126,7 +126,7 @@ Trial-enabled plan starts free window.
 
 A subscriber starts a trial on a trial-enabled plan. Three paths emit it: a cardless trial, an access-code redemption against a trial plan, or a **Stripe** checkout that begins in a trial window.
 
-Trial checkouts through the other providers (PayPal, Paystack, Razorpay, Skrill, CeyPay, CoinPayments) do not currently emit this event; only Stripe reports the trialing status transition back to Subscriby.
+Trial checkouts through the other providers (PayPal, Polar, Mollie, Kelviq, Paystack, Razorpay, Skrill, CeyPay, CoinPayments) do not currently emit this event; only Stripe reports the trialing status transition back to Subscriby.
 
 > Pairs with `member.trial_joined`: both fire together when a subscriber starts a trial on the cardless-trial and access-code paths.
 
@@ -369,7 +369,7 @@ Billing fails but grace period is active.
 
 A scheduled charge fails but the subscription remains within its grace window. The platform will continue to attempt collection.
 
-Coverage is partial: only **Stripe** and **Razorpay** report the past-due transition back to Subscriby. Failed renewals on PayPal, Paystack, Skrill, CeyPay, and CoinPayments emit `payment.failed` without a matching `subscription.past_due`, so treat `payment.failed` as the reliable cross-provider signal.
+Coverage is partial: only **Stripe**, **Razorpay**, **Polar**, **Mollie** and **Kelviq** report the past-due transition back to Subscriby. Failed renewals on PayPal, Paystack, Skrill, CeyPay, and CoinPayments emit `payment.failed` without a matching `subscription.past_due`, so treat `payment.failed` as the reliable cross-provider signal.
 
 ### Caveats
 
@@ -514,7 +514,7 @@ A **full** subscription-level refund settles. The subscription is always expired
 
 ### Caveats
 
-- Emitted by Stripe, PayPal, Paystack, Razorpay and Skrill. CoinPayments and CeyPay expose no refund notification, so a refund taken there is invisible to this event.
+- Emitted by Stripe, PayPal, Polar, Mollie, Kelviq, Paystack, Razorpay and Skrill. CoinPayments and CeyPay expose no refund notification, so a refund taken there is invisible to this event.
 - A **partial** refund raises `payment.refunded` only. This event means the whole charge came back, and access is revoked with it.
 - Skrill reports a chargeback rather than a merchant refund, and only if the creator's Skrill account is configured to post one.
 - Subscriby expires the subscription itself on a full refund; it does not wait for the provider's own cancellation to arrive.

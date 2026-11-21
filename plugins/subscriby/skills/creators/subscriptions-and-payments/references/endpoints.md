@@ -11,7 +11,7 @@ Generated from the Subscriby catalogue (version 2026-05-01) by `npm run sync`; `
 | POST | `/v1/subscriptions/{subscription}/cancel` | `project-subscription:update` | Cancel a subscription | `cancel_subscription` |
 | GET | `/v1/subscriptions/{subscription}/grants` | `project-subscription:view` | List a subscription's grants | `list_subscription_grants` |
 | POST | `/v1/subscriptions/{subscription}/grants/reissue` | `project-subscription:update` | Reissue a subscription's access | `reissue_subscription_grants` |
-| GET | `/v1/subscriptions/{subscription}/pass-moves` | `project-subscription:view` |  |  |
+| GET | `/v1/subscriptions/{subscription}/pass-moves` | `project-subscription:view` | List a subscription's pass moves | `list_pass_moves` |
 | POST | `/v1/subscriptions/{subscription}/pause` | `project-subscription:update` | Pause a subscription | `pause_subscription` |
 | POST | `/v1/subscriptions/{subscription}/reactivate` | `project-subscription:update` | Reactivate a subscription | `reactivate_subscription` |
 | POST | `/v1/subscriptions/{subscription}/remind` | `project-subscription:update` | Remind a pass holder | `remind_pass_holder` |
@@ -61,7 +61,7 @@ curl -X POST https://api.subscriby.net/v1/subscriptions/$SUBSCRIPTION_ID/cancel 
   -H "Idempotency-Key: $(uuidgen)"
 ```
 
-Cancel is asynchronous: the endpoint answers `202 Accepted` once cancellation is queued. Provider-side cancellation (Stripe, PayPal, Razorpay, Paystack and the others) and the accompanying `subscription.cancelled` event happen on the background worker.
+Cancel is asynchronous: the endpoint answers `202 Accepted` once cancellation is queued. Provider-side cancellation (Stripe, PayPal, Polar, Mollie, Kelviq, Razorpay, Paystack and the others) and the accompanying `subscription.cancelled` event happen on the background worker.
 
 **Parameters**
 
@@ -115,6 +115,22 @@ Answers `202` once the reissue is queued, where `reissued` counts the grants rev
 **Request body**
 
 - `resource_id` (string): A resource the plan grants, to reissue it alone; omit it to reissue every resource. A resource the plan does not grant answers 404.
+
+
+### GET `/v1/subscriptions/{subscription}/pass-moves`
+
+```bash
+curl https://api.subscriby.net/v1/subscriptions/$SUBSCRIPTION_ID/pass-moves \
+  -H "Authorization: Bearer <token>"
+```
+
+Every hop the purchase's passes made, **oldest first**, from the project's pass move log: a date cancelled and the holder rolled forward (`window_cancelled`), a season date replaced by another (`series_date_substituted`), or a payment that settled after the date it was for and was bound to the next one (`paid_after_window`). Each hop names both dates by id and as a person reads them in the plan's zone, who made it (`moved_by_user_id` and `moved_by_name`, null when the platform made it on its own) and when. The ledger rewrites a moved pass in place and keeps only its last move; the log keeps them all, so a pass moved twice answers two rows. A purchase with no dated passes answers an empty list. Moves made before the log existed were carried over once from the ledger with the last move it remembered for each pass.
+
+Reads under `project-subscription:view`, the subscription's own gate, and resolves the subscription as the token may see it: a stranger's purchase is a `404 RESOURCE_NOT_FOUND`. The same hops reach the [Pass Roster](https://docs.subscriby.net/api/v1/reference/pass-roster) as departures, and `pass.holder_moved` carries each one's `move_id` as it happens.
+
+**Parameters**
+
+- `subscription` (path, string, required): The subscription, resolved by the route binder.
 
 
 ### POST `/v1/subscriptions/{subscription}/pause`
@@ -193,8 +209,47 @@ Restores access with **fresh** invite links: the ones revoked at pause never com
 
 | Method | Path | Ability | Summary | MCP twins |
 | --- | --- | --- | --- | --- |
-| GET | `/v1/payments` | `payment:view-any` |  |  |
-| GET | `/v1/payments/{payment}` | `payment:view` |  |  |
+| GET | `/v1/payments` | `payment:view-any` | List payments | `list_payments` |
+| GET | `/v1/payments/{payment}` | `payment:view` | Get a payment | `get_payment` |
+
+### GET `/v1/payments`
+
+```bash
+curl "https://api.subscriby.net/v1/payments?status=failed&from=2026-11-01" \
+  -H "Authorization: Bearer <token>"
+```
+
+The payments across every project the token reaches, newest first, paged with `page` and `per_page` (default 25; `limit` is accepted as an alias). `project_id` keeps to one project, `status` to one of `successful`, `failed`, `pending` or `refunded`, `plan_id` and `method_id` to one plan or gateway, `connector` to the projects whose live installation is that connector, `from` and `to` to a span of moments (a date alone for `to` runs to the end of that day), and `search` matches the gateway references, the subscription's payment id, or a member, plan or project name, as the page's search box does.
+
+A token minted with `scope:project:<uuid>` entries lists only the payments of those projects, and a payment of any other project is `404 RESOURCE_NOT_FOUND` on the detail endpoint. Amounts are as paid, in the currency of each row, never converted; the raw payload the gateway sent is kept for audit and never travels.
+
+**Parameters**
+
+- `project_id` (query, string or null): Keep to one project's payments.
+- `status` (query, string): Match one status: `successful`, `failed`, `pending` or `refunded`. An unknown value is refused.
+- `plan_id` (query, string or null): Keep to payments for one plan.
+- `method_id` (query, string or null): Keep to payments through one payment method.
+- `connector` (query, string or null): Keep to projects whose live installation is this connector, by key.
+- `from` (query, string or null): Keep to payments that occurred at or after this moment, ISO 8601 or a date.
+- `to` (query, string or null): Keep to payments that occurred at or before this moment, ISO 8601 or a date; the end of that day when a date alone is given.
+- `search` (query, string or null): Match the gateway references, the subscription's payment id, or the member's, plan's or project's name, as the page's search box does.
+- `page` (query, integer): The 1-based page to return. A page past the last answers an empty `data` array with `meta.total` still filled, so a loop can stop without guessing.
+- `per_page` (query, integer): Rows per page, 1 to 100. A higher value clamps to the cap silently. Defaults to 25.
+- `sort_by` (query, string): The column to order by. Defaults to `created_at`; a column the endpoint does not offer falls back to the default rather than failing.
+- `sort_direction` (query, string): `asc` or `desc`. Defaults to `desc`.
+- `limit` (query, integer): Legacy alias of `per_page`, kept for clients that predate it. `per_page` wins when both are sent.
+
+
+### GET `/v1/payments/{payment}`
+
+One payment with everything the transaction flyout shows: the member and the plan by name, the gateway with its `mode` and the two references it gave, the fee Subscriby calculated on it, why it was billed and, for a failed charge, the gateway's words in `failure_reason`.
+
+`billing_reason` is `subscription_create` for the first charge of a purchase, `subscription_cycle` for a renewal, `access_code` for a redeemed code, `refund` for a refund row, `backfill` for a row written by a data repair, or null when the gateway gave none. `status_label` and `provider_label` are in the token holder's language.
+
+**Parameters**
+
+- `payment` (path, string, required): The payment, resolved by the route binder.
+
 
 ## `payment-methods`
 
@@ -238,7 +293,7 @@ Returns `204 No Content`. The row is soft-deleted: subscriptions sold through it
 **Parameters**
 
 - `project` (path, string, required): The project, resolved by the route binder.
-- `method` (path, string, required): The method, resolved within the project by the route binder.
+- `method` (path, string, required): The method ID
 - `Idempotency-Key` (header, string, required): A key unique to this operation, such as a fresh UUID. The same key replays the original 2xx response for 24 hours (with `Idempotent-Replay: true`), so a retry after a timeout never repeats the write; the same key with a different body is refused with 409.
 
 
@@ -246,7 +301,7 @@ Returns `204 No Content`. The row is soft-deleted: subscriptions sold through it
 
 The method without its credentials. A method is resolved within the project: a method id that does not belong to the project, or a project outside the caller's tenant, is `404 RESOURCE_NOT_FOUND`, so foreign rows never leak.
 
-- `provider` is the stored provider key: a gateway slug (`stripe`, `paypal`, `razorpay`, `paystack`, `ceypay`, `skrill`, `coinpayments`, `accesscode`) or a `connector:provider` key for a currency a connector brings (`telegram:stars` for Telegram Stars). A project carries one method per provider key and mode, so two connectors can each bring their own currency to the same project. Rows created before provider keys existed carried `platformcurrency`; the connector's data migration rewrites them, and until it has run that word still reads as the native method of the project's connector.
+- `provider` is the stored provider key: a gateway slug (`stripe`, `paypal`, `razorpay`, `paystack`, `ceypay`, `skrill`, `coinpayments`, `polar`, `mollie`, `kelviq`, `accesscode`) or a `connector:provider` key for a currency a connector brings (`telegram:stars` for Telegram Stars). A project carries one method per provider key and mode, so two connectors can each bring their own currency to the same project. Rows created before provider keys existed carried `platformcurrency`; the connector's data migration rewrites them, and until it has run that word still reads as the native method of the project's connector.
 - `connector` is the connector behind a native payment method (`telegram` for a `telegram:stars` row), `null` for every gateway and for access codes. A connector declares its native providers through its manifest's `native_payments` capability, and the dashboard offers one option per provider of every connector that is connected on the project.
 - `mode` is `test` or `live`. Drives which set of provider credentials is used.
 - `linked` is true once the provider handshake (OAuth callback, API-key verify, etc.) has completed successfully.
@@ -304,7 +359,7 @@ curl -X POST https://api.subscriby.net/v1/projects/$PROJECT_ID/payment-methods/$
   -H "Idempotency-Key: $(uuidgen)"
 ```
 
-Queues a push of the project owner's plans into the gateway's catalogue (Stripe products and prices, PayPal, Razorpay or CoinPayments plans) and answers `202 Accepted`. The work runs in the background; each plan reports through `plan.sync_completed` as it lands. Queuing twice pushes the same catalogue twice, which is harmless.
+Queues a push of the project owner's plans into the gateway's catalogue (Stripe products and prices, Polar products, Kelviq plans, PayPal, Razorpay or CoinPayments plans) and answers `202 Accepted`. The work runs in the background; each plan reports through `plan.sync_completed` as it lands. Queuing twice pushes the same catalogue twice, which is harmless.
 
 **Parameters**
 

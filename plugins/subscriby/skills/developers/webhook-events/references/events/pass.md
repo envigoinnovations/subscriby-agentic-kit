@@ -243,10 +243,13 @@ The replacement is the soonest window on the **same plan** that is still on sale
 
 They are not charged again. If the cancelled window had not opened yet, their existing invite links stay valid for the replacement date; if they had already been admitted to a live window, that access and those links are revoked immediately and fresh links are sent when the replacement window opens.
 
+It also fires when a payment settles after the window it was for and the purchase is bound to the plan's next date instead: `from_window_id` is the date the buyer chose and missed, `was_queued` is `false`, and `reason` is `paid_after_window`. Every hop, whichever path made it, is a row in the project's pass move log, named by `move_id`.
+
 ### Caveats
 
 - Timestamps are UTC; convert to the plan's schedule timezone before showing them.
 - `was_queued` is the field worth branching on. A queued holder keeps their place and is admitted automatically on the new date; an unqueued one still has to tap their link, and is sent it again as a button.
+- `reason` tells a late payment's move from a cancellation's: on `paid_after_window` nothing was cancelled and `pass.window_cancelled` never fired. `move_id` is stable, so a trail can be rebuilt from these events alone.
 - Nobody is moved onto a date they already hold. A customer with passes for two consecutive windows skips to the one after.
 - The move is written quietly, so no `subscription.*` event accompanies it. This event is the only signal.
 - Holders who were paused, past due, or had cancelled their own pass are not moved and emit nothing at all.
@@ -273,7 +276,9 @@ They are not charged again. If the cancelled window had not opened yet, their ex
     "to_window_id": "9a41f0be-27d5-4c18-b3ea-70d5c8194ef2",
     "to_starts_at": "2026-09-27T13:00:00+00:00",
     "to_ends_at": "2026-09-27T19:00:00+00:00",
-    "was_queued": true
+    "was_queued": true,
+    "reason": "window_cancelled",
+    "move_id": "b7e1c3d9-5a24-4f60-8c17-2d9e4b6f0a35"
   }
 }
 ```

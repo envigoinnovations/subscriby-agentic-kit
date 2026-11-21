@@ -116,8 +116,8 @@ When a creator alert is sent, every connected account routed to its class receiv
 **Request body**
 
 - `destinations` (array of object, required): Every destination you want, at most 20. The key must be present; an empty list removes every row and restores the default.
-  - `kind` (any, required): `connector_identity` for a connected account or `email` for an address.
-  - `target` (string, required): The connected account's id or the email address. It must be one of your own linked accounts or your own address; anything else is refused with `404 RESOURCE_NOT_FOUND` and nothing is written.
+  - `kind` (any, required): `connector_identity` for a connected account, `email` for an address, or `push_device` for a device signed in to the Subscriby apps.
+  - `target` (string, required): The connected account's id, the email address, or the device's id. It must be one of your own linked accounts, your own address or one of your signed-in devices; anything else is refused with `404 RESOURCE_NOT_FOUND` and nothing is written.
   - `classes` (array of any): The alert classes to route here, any of `sales`, `support`, `recovery`, `billing`, `security`, `passes`, `onboarding`. Send `null` for every class or `[]` for none. `is_primary` is not accepted; the service derives it.
 
 

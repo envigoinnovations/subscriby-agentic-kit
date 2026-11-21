@@ -135,7 +135,7 @@ A trial converts to a paying subscription.
 
 A trial subscription successfully converts to a paying subscription: the subscription reaches `active` while the subscriber was previously in `trialing` status. Fires exactly once per conversion.
 
-This event is currently emitted for **Stripe only**. Trials taken through PayPal, Paystack, Razorpay, Skrill, CeyPay, or CoinPayments do not produce a conversion event; detect those by watching `payment.succeeded` against a subscription you know began in trial.
+This event is currently emitted for **Stripe only**. Trials taken through PayPal, Polar, Mollie, Kelviq, Paystack, Razorpay, Skrill, CeyPay, or CoinPayments do not produce a conversion event; detect those by watching `payment.succeeded` against a subscription you know began in trial.
 
 ### Caveats
 

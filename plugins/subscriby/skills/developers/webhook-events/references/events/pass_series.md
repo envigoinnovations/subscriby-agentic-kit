@@ -168,6 +168,7 @@ Fires **once per holder**, not once per cancellation. Each holder is resettled i
 
 ### Caveats
 
+- `move_id` names the hop in the project's pass move log and is stable, so a season's trail can be rebuilt from these events alone; `reason` is always `series_date_substituted` here, because a season date is never bound late.
 - **`was_queued` is the field worth branching on.** A holder who was queued stays queued for the new date and is told there is nothing to do. One who was not usually gets their invite link attached, except a holder who had already been admitted to the cancelled window: they also report `was_queued: false`, but their access is revoked and they are told a fresh link arrives when the new window opens, so no link is attached. `was_queued: false` therefore covers two different situations; if you need to tell them apart, check whether the holder currently has access. If you send your own message alongside ours, match that split or you will ask half your audience to do something they have already done.
 - The holder is **never** moved onto a date they already hold. The next one they do not have is chosen instead, so `to_window_id` can be further out than the immediate next window.
 - Three groups are skipped entirely and produce no event: holders who are **paused**, **past due**, or who **cancelled their own series**. They still paid for a date that is not happening. Check subscriptions on that plan before reaching for a refund list.
@@ -196,7 +197,9 @@ Fires **once per holder**, not once per cancellation. Each holder is resettled i
     "to_window_id": "7c0b93af-4d61-42e8-95d3-18ba6e07c254",
     "to_starts_at": "2026-11-01T18:00:00Z",
     "to_ends_at": "2026-11-01T21:00:00Z",
-    "was_queued": true
+    "was_queued": true,
+    "reason": "series_date_substituted",
+    "move_id": "b7e1c3d9-5a24-4f60-8c17-2d9e4b6f0a35"
   }
 }
 ```

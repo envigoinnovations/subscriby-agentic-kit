@@ -44,7 +44,7 @@ Returns `204 No Content`. The row is soft-deleted: subscriptions sold through it
 **Parameters**
 
 - `project` (path, string, required): The project, resolved by the route binder.
-- `method` (path, string, required): The method, resolved within the project by the route binder.
+- `method` (path, string, required): The method ID
 - `Idempotency-Key` (header, string, required): A key unique to this operation, such as a fresh UUID. The same key replays the original 2xx response for 24 hours (with `Idempotent-Replay: true`), so a retry after a timeout never repeats the write; the same key with a different body is refused with 409.
 
 
@@ -52,7 +52,7 @@ Returns `204 No Content`. The row is soft-deleted: subscriptions sold through it
 
 The method without its credentials. A method is resolved within the project: a method id that does not belong to the project, or a project outside the caller's tenant, is `404 RESOURCE_NOT_FOUND`, so foreign rows never leak.
 
-- `provider` is the stored provider key: a gateway slug (`stripe`, `paypal`, `razorpay`, `paystack`, `ceypay`, `skrill`, `coinpayments`, `accesscode`) or a `connector:provider` key for a currency a connector brings (`telegram:stars` for Telegram Stars). A project carries one method per provider key and mode, so two connectors can each bring their own currency to the same project. Rows created before provider keys existed carried `platformcurrency`; the connector's data migration rewrites them, and until it has run that word still reads as the native method of the project's connector.
+- `provider` is the stored provider key: a gateway slug (`stripe`, `paypal`, `razorpay`, `paystack`, `ceypay`, `skrill`, `coinpayments`, `polar`, `mollie`, `kelviq`, `accesscode`) or a `connector:provider` key for a currency a connector brings (`telegram:stars` for Telegram Stars). A project carries one method per provider key and mode, so two connectors can each bring their own currency to the same project. Rows created before provider keys existed carried `platformcurrency`; the connector's data migration rewrites them, and until it has run that word still reads as the native method of the project's connector.
 - `connector` is the connector behind a native payment method (`telegram` for a `telegram:stars` row), `null` for every gateway and for access codes. A connector declares its native providers through its manifest's `native_payments` capability, and the dashboard offers one option per provider of every connector that is connected on the project.
 - `mode` is `test` or `live`. Drives which set of provider credentials is used.
 - `linked` is true once the provider handshake (OAuth callback, API-key verify, etc.) has completed successfully.
@@ -110,7 +110,7 @@ curl -X POST https://api.subscriby.net/v1/projects/$PROJECT_ID/payment-methods/$
   -H "Idempotency-Key: $(uuidgen)"
 ```
 
-Queues a push of the project owner's plans into the gateway's catalogue (Stripe products and prices, PayPal, Razorpay or CoinPayments plans) and answers `202 Accepted`. The work runs in the background; each plan reports through `plan.sync_completed` as it lands. Queuing twice pushes the same catalogue twice, which is harmless.
+Queues a push of the project owner's plans into the gateway's catalogue (Stripe products and prices, Polar products, Kelviq plans, PayPal, Razorpay or CoinPayments plans) and answers `202 Accepted`. The work runs in the background; each plan reports through `plan.sync_completed` as it lands. Queuing twice pushes the same catalogue twice, which is harmless.
 
 **Parameters**
 

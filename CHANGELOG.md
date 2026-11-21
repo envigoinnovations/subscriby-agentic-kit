@@ -14,6 +14,7 @@ Generated from the Subscriby catalogue that opens the payment ledger over the AP
 
 ### Changed
 
+- Every member object carries `name`, the member as the dashboard names them; the members, plans-and-passes and account-and-billing references and the webhook examples carry it, and say that `username`, `first_name` and `last_name` answer null since the name parts moved onto a member's connected accounts.
 - The abilities references carry the catalogue's new note on `billing:read`, `project-payment-method:create` and `copilot:use`: enforced, but only by the first-party endpoints the Subscriby apps call, with no public endpoint behind them; and `payment:view-any` and `payment:view` read as enforced rather than pending.
 
 ### Fixed

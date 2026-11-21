@@ -11,7 +11,7 @@ Generated from the Subscriby catalogue (version 2026-05-01) by `npm run sync`; `
 | POST | `/v1/subscriptions/{subscription}/cancel` | `project-subscription:update` | Cancel a subscription | `cancel_subscription` |
 | GET | `/v1/subscriptions/{subscription}/grants` | `project-subscription:view` | List a subscription's grants | `list_subscription_grants` |
 | POST | `/v1/subscriptions/{subscription}/grants/reissue` | `project-subscription:update` | Reissue a subscription's access | `reissue_subscription_grants` |
-| GET | `/v1/subscriptions/{subscription}/pass-moves` | `project-subscription:view` |  |  |
+| GET | `/v1/subscriptions/{subscription}/pass-moves` | `project-subscription:view` | List a subscription's pass moves | `list_pass_moves` |
 | POST | `/v1/subscriptions/{subscription}/pause` | `project-subscription:update` | Pause a subscription | `pause_subscription` |
 | POST | `/v1/subscriptions/{subscription}/reactivate` | `project-subscription:update` | Reactivate a subscription | `reactivate_subscription` |
 | POST | `/v1/subscriptions/{subscription}/remind` | `project-subscription:update` | Remind a pass holder | `remind_pass_holder` |
@@ -61,7 +61,7 @@ curl -X POST https://api.subscriby.net/v1/subscriptions/$SUBSCRIPTION_ID/cancel 
   -H "Idempotency-Key: $(uuidgen)"
 ```
 
-Cancel is asynchronous: the endpoint answers `202 Accepted` once cancellation is queued. Provider-side cancellation (Stripe, PayPal, Razorpay, Paystack and the others) and the accompanying `subscription.cancelled` event happen on the background worker.
+Cancel is asynchronous: the endpoint answers `202 Accepted` once cancellation is queued. Provider-side cancellation (Stripe, PayPal, Polar, Mollie, Kelviq, Razorpay, Paystack and the others) and the accompanying `subscription.cancelled` event happen on the background worker.
 
 **Parameters**
 
@@ -115,6 +115,22 @@ Answers `202` once the reissue is queued, where `reissued` counts the grants rev
 **Request body**
 
 - `resource_id` (string): A resource the plan grants, to reissue it alone; omit it to reissue every resource. A resource the plan does not grant answers 404.
+
+
+### GET `/v1/subscriptions/{subscription}/pass-moves`
+
+```bash
+curl https://api.subscriby.net/v1/subscriptions/$SUBSCRIPTION_ID/pass-moves \
+  -H "Authorization: Bearer <token>"
+```
+
+Every hop the purchase's passes made, **oldest first**, from the project's pass move log: a date cancelled and the holder rolled forward (`window_cancelled`), a season date replaced by another (`series_date_substituted`), or a payment that settled after the date it was for and was bound to the next one (`paid_after_window`). Each hop names both dates by id and as a person reads them in the plan's zone, who made it (`moved_by_user_id` and `moved_by_name`, null when the platform made it on its own) and when. The ledger rewrites a moved pass in place and keeps only its last move; the log keeps them all, so a pass moved twice answers two rows. A purchase with no dated passes answers an empty list. Moves made before the log existed were carried over once from the ledger with the last move it remembered for each pass.
+
+Reads under `project-subscription:view`, the subscription's own gate, and resolves the subscription as the token may see it: a stranger's purchase is a `404 RESOURCE_NOT_FOUND`. The same hops reach the [Pass Roster](https://docs.subscriby.net/api/v1/reference/pass-roster) as departures, and `pass.holder_moved` carries each one's `move_id` as it happens.
+
+**Parameters**
+
+- `subscription` (path, string, required): The subscription, resolved by the route binder.
 
 
 ### POST `/v1/subscriptions/{subscription}/pause`

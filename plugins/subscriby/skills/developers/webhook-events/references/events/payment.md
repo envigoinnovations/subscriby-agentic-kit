@@ -56,11 +56,11 @@ A provider rejects a charge.
 
 ### When this fires
 
-A payment provider rejects a charge: invalid card, insufficient funds, gateway risk, expired source. Emitted by Stripe, CeyPay, CoinPayments, Paystack, Razorpay and Skrill. PayPal does not emit `payment.failed`; a failed PayPal charge surfaces only through the subscription-level events.
+A payment provider rejects a charge: invalid card, insufficient funds, gateway risk, expired source. Emitted by Stripe, CeyPay, CoinPayments, Paystack, Razorpay, Polar, Mollie, Kelviq and Skrill. PayPal does not emit `payment.failed`; a failed PayPal charge surfaces only through the subscription-level events.
 
 ### Caveats
 
-- The paired subscription event differs by provider: Razorpay emits `subscription.past_due` alongside; CeyPay, CoinPayments and Skrill instead cancel the subscription and emit `subscription.cancelled`; Paystack emits nothing alongside; for Stripe, `subscription.past_due` arrives separately when Stripe next syncs the subscription's status. Do not assume a subscription event accompanies every `payment.failed`.
+- The paired subscription event differs by provider: Razorpay, Polar, Mollie and Kelviq emit `subscription.past_due` alongside; CeyPay, CoinPayments and Skrill instead cancel the subscription and emit `subscription.cancelled`; Paystack emits nothing alongside; for Stripe, `subscription.past_due` arrives separately when Stripe next syncs the subscription's status. Do not assume a subscription event accompanies every `payment.failed`.
 - A single billing cycle can produce multiple `payment.failed` events as the provider retries.
 
 ### Related events
@@ -137,7 +137,7 @@ A per-payment refund settles. Pairs with `subscription.refunded` when the refund
 
 ### Caveats
 
-- Emitted by Stripe, PayPal, Paystack, Razorpay and Skrill. CoinPayments and CeyPay expose no refund notification.
+- Emitted by Stripe, PayPal, Polar, Mollie, Kelviq, Paystack, Razorpay and Skrill. CoinPayments and CeyPay expose no refund notification.
 - Raised for partial refunds as well as full ones. Read `full_refund` to tell them apart; a partial refund leaves the subscription and its access untouched.
 - Stripe reports a running total across refunds; the `amount` here is **this** refund, not the cumulative figure.
 - Distinct from `subscription.refunded`, which represents the subscription's reaction. A refund may emit only `payment.refunded` if the subscription itself is unaffected.
