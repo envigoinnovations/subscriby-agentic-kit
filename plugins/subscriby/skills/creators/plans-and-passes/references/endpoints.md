@@ -221,7 +221,7 @@ Present on every kind.
 | `kind`        | string | `subscription`, `pass` or `pass_series`. Names the one block below it.                                                                                                      |
 | `price`       | string | What **one purchase** costs. On a pass that buys one window; on a series it buys the whole slate, once.                                                                    |
 | `currency`    | object | `{ id, iso, symbol }`.                                                                                                                                                      |
-| `cadence`     | string | The human-readable duration string: `"Per Month"`, `"Per 3 Hours"`, `"For all 10 passes"`.                                                                                |
+| `cadence`     | string | The human-readable duration string: `"Per Month"`, `"Per 3 Hours"`, `"10 passes"`.                                                                                |
 | `eligibility` | object | Audience restrictions. The first three are mutually exclusive.                                                                                                              |
 | `resources`   | array  | Present when the relation is loaded: each resource's `id`, `name`, `kind` (`manual` or `connector:kind`) and `connector`. On a series these are the **lounge**, not the thing being sold. |
 
