@@ -7360,6 +7360,7 @@
       "- `grace_days` (integer): How many days a failed renewal keeps access while the gateway retries, 0 to 30. `0` pauses access at the failure.",
       "- `digest_enabled` (boolean): Whether the owner gets one message a day with the failures, reminders, pauses and recoveries, only on a day something happened.",
       "- `cancel_feedback_enabled` (boolean): Whether the cancellation screen asks the member why before the offer. Off skips straight to the offer.",
+      "- `waiting_place_reminder_enabled` (boolean): Whether a member whose place still waits for an account they have not connected is reminded once, a day after the purchase and a day before a pass window opens.",
       "- `offer_pause_enabled` (boolean): Whether a cancelling member on Stripe or PayPal is offered one billing cycle on hold. Needs the Growth Plan or the Revenue Recovery Addon; ignored by the screen without it.",
       "- `offer_discount_coupon_id` (string): One of this project's coupons, applied to the member's renewals where Stripe can carry it, or `null` for no discount offer. Needs the Growth Plan or the Revenue Recovery Addon.",
       "- `offer_return_coupon_id` (string): One of this project's coupons, handed to the member on the way out on every payment method, or `null` for no return coupon. Needs the Growth Plan or the Revenue Recovery Addon.",

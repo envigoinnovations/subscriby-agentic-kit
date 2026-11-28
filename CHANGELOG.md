@@ -14,6 +14,7 @@ Generated from the Subscriby catalogue that opens the payment ledger over the AP
 
 ### Changed
 
+- The Revenue Recovery settings object carries `waiting_place_reminder_enabled`, the switch the dashboard's settings dialog has had since the waiting places shipped, on the read and the write and on the `get_retention_settings` and `update_retention_settings` tools; the revenue-recovery references and the retention endpoint reference carry it.
 - Every member object carries `name`, the member as the dashboard names them; the members, plans-and-passes and account-and-billing references and the webhook examples carry it, and say that `username`, `first_name` and `last_name` answer null since the name parts moved onto a member's connected accounts.
 - The abilities references carry the catalogue's new note on `billing:read`, `project-payment-method:create` and `copilot:use`: enforced, but only by the first-party endpoints the Subscriby apps call, with no public endpoint behind them; and `payment:view-any` and `payment:view` read as enforced rather than pending.
 - A plan's `cadence` is the phrase the portal prints, `Per Month`, `Per 3 Hours`, `10 passes`, rather than the list column's bare label the API had been writing, and the plans reference's series example reads as that phrase; a plan's `currency` object carries `symbol_placement`, `symbol_spaced` and `decimals` beside `id`, `iso` and `symbol`, the facts a price is printed from (`Rs. 2,490.00`, `1,900 ⭐`), so an integration prints it as the portal does.
